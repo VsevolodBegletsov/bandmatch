@@ -10,6 +10,7 @@ INSTALLED_APPS = [
     
     # Third-party apps
     'rest_framework',
+    'channels',
     'bandmatch.apps.profiles_app',
     'bandmatch.apps.feed_app',
     'bandmatch.apps.chat_app',
@@ -31,7 +32,7 @@ MIDDLEWARE = [
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework.authentication.SessionAuthentication',
-        'rest_framework_jwt.authentication.JSONWebTokenAuthentication',
+        'bandmatch.api.v1.utils.jwt_auth.ArtistJWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.AllowAny',
@@ -41,6 +42,8 @@ REST_FRAMEWORK = {
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
 ]
 
 ROOT_URLCONF = 'bandmatch.urls'
@@ -62,6 +65,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'bandmatch.wsgi.application'
+ASGI_APPLICATION = 'bandmatch.asgi.application'
+
+# Channels
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
 
 # Database (PostgreSQL with PostGIS)
 DATABASES = {

@@ -1,29 +1,26 @@
 import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
-const Navbar = ({ currentView, onViewChange }) => {
+const Navbar = () => {
+  const location = useLocation();
+  
   const views = [
-    { id: 'profile', label: 'Профиль' },
-    { id: 'feed', label: 'Лента' },
-    { id: 'chat', label: 'Чат' },
+    { id: 'profile', label: 'Профиль', path: '/profile' },
+    { id: 'feed', label: 'Лента', path: '/feed' },
+    { id: 'chat', label: 'Чат', path: '/chat' },
   ];
 
   return (
-    <nav style={{ background: '#333', padding: '16px', color: 'white' }}>
-      <div style={{ display: 'flex', gap: '16px' }}>
+    <nav className="navbar">
+      <div className="navbar-links">
         {views.map((view) => (
-          <button
+          <Link
             key={view.id}
-            onClick={() => onViewChange(view.id)}
-            style={{
-              background: currentView === view.id ? '#555' : 'transparent',
-              color: currentView === view.id ? 'white' : '#aaa',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '8px 16px',
-            }}
+            to={view.path}
+            className={`navbar-link ${location.pathname.startsWith(view.path) ? 'active' : ''}`}
           >
             {view.label}
-          </button>
+          </Link>
         ))}
       </div>
     </nav>

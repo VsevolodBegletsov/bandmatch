@@ -1,6 +1,8 @@
 Django>=4.2,<5.0
 djangorestframework>=3.14.0
-drf-jwt>=5.2.0
+djangorestframework-jwt>=1.11.0
 psycopg2-binary>=2.9.0
 gunicorn>=21.0.0
 django-cors-headers>=4.1.0
+channels>=4.0.0
+channels-redis>=4.1.0

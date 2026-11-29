@@ -1,209 +1,149 @@
-from rest_framework import generics, mixins, permissions, status
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.response import Response
+from rest_framework import generics, permissions, status
 from rest_framework.views import APIView
-from django.db.models import Q
-from bandmatch.api.v1.models.user_models import Artist, Group
+from rest_framework.response import Response
+from django.db.models import Q, Max
+from django.shortcuts import get_object_or_404
+
+from bandmatch.api.v1.models.user_models import Artist
 from bandmatch.api.v1.models.chat_models import ChatSession, Message
-from bandmatch.api.v1.serializers.chat_serializers import ChatSessionSerializer, MessageSerializer
+from bandmatch.api.v1.serializers.chat_serializers import (
+    ChatSessionSerializer,
+    MessageSerializer,
+    SendMessageSerializer,
+    ChatCreateSerializer
+)
+from bandmatch.services.chat_service import ChatService
 
 
-class ChatListAPI(generics.ListAPIView):
-    permission_classes = [permissions.AllowAny]
+class ChatListAPI(APIView):
+    permission_classes = [permissions.IsAuthenticated]
     
-    def get_queryset(self):
-        user = self.request.user
+    def get(self, request):
+        user = request.user
+        chats = ChatService.get_user_chats(user)
         
-        if not hasattr(user, 'pk') or user.pk is None:
-            return ChatSession.objects.none()
+        serializer = ChatSessionSerializer(chats, many=True, context={'request': request})
         
-        return ChatSession.objects.filter(creator=user).order_by('-created_at')
-    
-    def get_serializer_class(self):
-        return None
-    
-    def list(self, request, *args, **kwargs):
-        chats = self.get_queryset()[:20]
-        result = []
-        for chat in chats:
-            result.append({
-                'id': str(chat.pk),
-                'creator_id': str(chat.creator.pk) if hasattr(chat.creator, 'pk') else None,
-                'created_at': str(chat.created_at),
-                'last_message_at': str(chat.last_message_at) if chat.last_message_at else None,
-            })
         return Response({
             'success': True,
             'data': {
-                'chats': result
+                'chats': serializer.data
             }
         })
 
 
-class ChatDetailView(generics.RetrieveAPIView):
-    permission_classes = [permissions.AllowAny]
+class ChatCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
     
-    def get_queryset(self):
-        user = self.request.user
+    def post(self, request):
+        serializer = ChatCreateSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
         
-        if not hasattr(user, 'pk') or user.pk is None:
-            return ChatSession.objects.none()
+        target_user_id = serializer.validated_data['target_user_id']
         
-        return ChatSession.objects.filter(creator=user)
-    
-    def get_serializer_class(self):
-        return None
-    
-    def retrieve(self, request, *args, **kwargs):
-        chat = self.get_object()
-        if not hasattr(chat.creator, 'pk'):
-            raise PermissionDenied('Invalid chat')
-        
-        # Fetch target user info
         try:
-            target_user = chat.creator
-        except AttributeError:
+            chat = ChatService.get_or_create_chat(request.user, target_user_id)
+        except ValueError as e:
             return Response({
                 'success': False,
-                'error': 'Invalid chat'
+                'error': str(e)
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        result = {
-            'id': str(chat.pk),
-            'creator_id': str(chat.creator.pk),
-            'target_user': {
-                'full_name': target_user.full_name,
-                'bio': target_user.bio,
-                'instruments': [i.name for i in target_user.profiles.first().instruments.all()[:10]] if hasattr(target_user, 'profiles') and target_user.profiles else [],
-                'genres': [g.name for g in target_user.profiles.first().genres.all()[:5]] if hasattr(target_user, 'profiles') and target_user.profiles else []
-            },
-            'last_message_at': str(chat.last_message_at) if chat.last_message_at else None
-        }
+        detail = ChatService.get_chat_detail(chat, request.user)
+        
         return Response({
             'success': True,
-            'data': result
+            'data': detail
+        }, status=status.HTTP_201_CREATED)
+
+
+class ChatDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request, pk):
+        user = request.user
+        chat = get_object_or_404(
+            ChatSession.objects.filter(Q(creator=user) | Q(participant=user)),
+            pk=pk
+        )
+        
+        detail = ChatService.get_chat_detail(chat, user)
+        
+        return Response({
+            'success': True,
+            'data': detail
         })
 
 
 class MessageListView(APIView):
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
     
     def get(self, request, pk):
-        session = ChatSession.objects.get(pk=pk)
-        
         user = request.user
-        if not hasattr(user, 'pk') or user.pk is None:
-            return Response({
-                'success': False,
-                'error': 'Invalid user'
-            }, status=status.HTTP_400_BAD_REQUEST)
+        chat = get_object_or_404(
+            ChatSession.objects.filter(Q(creator=user) | Q(participant=user)),
+            pk=pk
+        )
         
-        messages = Message.objects.filter(
-            Q(chat_session=session) & 
-            Q(sender=user.pk)
-        ).order_by('created_at')[:20]
+        limit = min(int(request.query_params.get('limit', 50)), 100)
+        offset = int(request.query_params.get('offset', 0))
         
-        result = []
-        for msg in messages:
-            result.append({
-                'id': str(msg.pk),
-                'chat_session_id': str(msg.chat_session.pk),
-                'sender_id': str(msg.sender.pk) if hasattr(msg.sender, 'pk') else None,
-                'text': msg.text,
-                'created_at': str(msg.created_at)
-            })
+        messages = ChatService.get_chat_messages(chat, user, limit=limit, offset=offset)
+        
+        ChatService.mark_messages_as_read(chat, user)
+        
+        serializer = MessageSerializer(messages, many=True)
         
         return Response({
             'success': True,
             'data': {
-                'messages': result,
-                'total_count': messages.count()
+                'messages': serializer.data,
+                'total_count': chat.messages.count()
             }
         })
 
 
 class MessageCreateView(APIView):
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
     
     def post(self, request, pk):
-        session = ChatSession.objects.get(pk=pk)
-        
-        if not hasattr(session.creator, 'pk'):
-            return Response({
-                'success': False,
-                'error': 'Invalid chat'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        data = request.data
-        sender_id = data.get('sender_id') or str(session.creator.pk)
-        
-        # Check if sender is in the chat
-        if int(sender_id) != session.creator.pk:
-            return Response({
-                'success': False,
-                'error': 'Not a participant of this chat'
-            }, status=status.HTTP_403_FORBIDDEN)
-        
-        text = data.get('text')
-        if not text:
-            return Response({
-                'success': False,
-                'error': 'Message text is required'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Create message
-        Message.objects.create(
-            chat_session=session,
-            sender=Artist.objects.get(pk=sender_id),
-            text=text
+        user = request.user
+        chat = get_object_or_404(
+            ChatSession.objects.filter(Q(creator=user) | Q(participant=user)),
+            pk=pk
         )
         
-        session.last_message_at = True
+        serializer = SendMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        try:
+            message = ChatService.send_message(chat, user, serializer.validated_data['text'])
+        except (PermissionError, ValueError) as e:
+            return Response({
+                'success': False,
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        message_serializer = MessageSerializer(message)
         
         return Response({
             'success': True,
-            'data': {
-                'id': str(Message.objects.last().pk),
-                'chat_session_id': str(session.pk),
-                'sender_id': str(sender_id),
-                'text': text,
-                'created_at': str(Message.objects.last().created_at)
-            }
+            'data': message_serializer.data
         }, status=status.HTTP_201_CREATED)
 
 
 class ChatSearchView(APIView):
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
     
     def get(self, request):
         user = request.user
+        chats = ChatService.get_user_chats(user)[:20]
         
-        if not hasattr(user, 'pk') or user.pk is None:
-            return Response({
-                'success': False,
-                'error': 'Invalid user'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        chats = ChatSession.objects.filter(creator=user).order_by('-created_at')[:20]
-        
-        result = []
-        for chat in chats:
-            target_user = chat.creator
-            
-            # Find last message to get timestamp and update last_message_at
-            latest_msg = Message.objects.filter(chat_session=chat).order_by('-created_at').first()
-            
-            result.append({
-                'id': str(chat.pk),
-                'target_user': {
-                    'full_name': target_user.full_name,
-                },
-                'last_message_at': str(latest_msg.created_at) if latest_msg else None
-            })
+        serializer = ChatSessionSerializer(chats, many=True, context={'request': request})
         
         return Response({
             'success': True,
             'data': {
-                'chats': result
+                'chats': serializer.data
             }
         })
