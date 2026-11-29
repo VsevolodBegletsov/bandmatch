@@ -1,0 +1,231 @@
+openapi: "3.0.1"
+info:
+  title: BandMatch API
+  version: 1.0.0
+  description: Веб-платформа для поиска музыкантов и музыкальных групп
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development server
+
+paths:
+  /profiles/{pk}/:
+    get:
+      summary: Получить профиль пользователя/группы
+      operationId: GetProfileById
+      parameters: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      full_name:
+                        type: string
+                      bio:
+                        type: string
+                      instruments:
+                        type: array
+                        items:
+                          type: string
+                      genres:
+                        type: array
+                        items:
+                          type: string
+                      location_lat:
+                        type: number
+                      location_lon:
+                        type: number
+                      created_at:
+                        type: string
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+
+  /profiles/:
+    post:
+      summary: Создать профиль
+      operationId: CreateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - artist_or_group_id
+                - profile_type
+                - full_name
+              properties:
+                artist_or_group_id:
+                  type: string
+                profile_type:
+                  type: string
+                  enum: [artist, group]
+                full_name:
+                  type: string
+                bio:
+                  type: string
+                instruments:
+                  type: array
+                  items:
+                    type: string
+                genres:
+                  type: array
+                  items:
+                    type: string
+                experience:
+                  type: string
+                skills:
+                  type: string
+                location_lat:
+                  type: number
+                location_lon:
+                  type: number
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      created_at:
+                        type: string
+
+  /feed/:
+    get:
+      summary: Получить карточки профилей в ленте
+      operationId: GetFeedProfiles
+      parameters: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      profiles:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            full_name:
+                              type: string
+                            bio:
+                              type: string
+                            instruments:
+                              type: array
+                              items:
+                                type: string
+                            genres:
+                              type: array
+                              items:
+                                type: string
+                            location_lat:
+                              type: number
+                            location_lon:
+                              type: number
+                            is_liked:
+                              type: boolean
+
+  /feed/search/:
+    get:
+      summary: Поиск профилей с фильтрами
+      operationId: SearchProfiles
+      parameters:
+        - name: genres
+          in: query
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+        - name: instruments
+          in: query
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+        - name: location_radius
+          in: query
+          style: form
+          schema:
+            type: number
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      profiles:
+                        type: array
+                      total:
+                        type: integer
+
+  /chats/:
+    get:
+      summary: Список чатов пользователя
+      operationId: GetChatSessions
+      parameters: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      chats:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            target_user:
+                              type: object
+                            last_message_at:
+                              type: string
