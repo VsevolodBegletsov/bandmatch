@@ -9,7 +9,7 @@ class FeedResult(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         verbose_name = 'feed result'
         verbose_name_plural = 'feed results'
     
@@ -24,7 +24,7 @@ class Like(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         unique_together = ('user', 'profile')
         verbose_name = 'like'
         verbose_name_plural = 'likes'
@@ -40,7 +40,7 @@ class Block(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         unique_together = ('user', 'profile')
         verbose_name = 'block'
         verbose_name_plural = 'blocks'

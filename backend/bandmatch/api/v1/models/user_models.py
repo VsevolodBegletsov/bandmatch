@@ -23,7 +23,7 @@ class Artist(AbstractUser):
     )
     
     class Meta:
-        app_label = 'bandmatch'
+        app_label = "bandmatch_app"
         verbose_name = 'artist'
         verbose_name_plural = 'artists'
 
@@ -33,7 +33,7 @@ class Group(Artist):
     group_name = models.CharField(max_length=255, blank=True)
     
     class Meta:
-        app_label = 'bandmatch'
+        app_label = "bandmatch_app"
         verbose_name = 'group'
         verbose_name_plural = 'groups'
 

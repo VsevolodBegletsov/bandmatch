@@ -1,6 +1,6 @@
 import React from 'react';
 
-const ProfileCard = ({ profile }) => {
+const ProfileCard = ({ profile, onEdit, onLike }) => {
   if (!profile) return null;
 
   const isLiked = profile.is_liked || false;
@@ -35,21 +35,38 @@ const ProfileCard = ({ profile }) => {
         </div>
       )}
 
-      <button
-        onClick={() => alert('Лайк нажат!')}
-        style={{
-          marginTop: '16px',
-          width: '100%',
-          padding: '8px',
-          background: isLiked ? '#f44336' : '#2196f3',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-        }}
-      >
-        {isLiked ? 'Нравится' : 'Нравится'}
-      </button>
+      <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
+        {onEdit && (
+          <button
+            onClick={() => onEdit(profile)}
+            style={{
+              flex: 1,
+              padding: '8px',
+              background: '#ff9800',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Редактировать
+          </button>
+        )}
+        <button
+          onClick={() => onLike?.(profile.id)}
+          style={{
+            flex: 1,
+            padding: '8px',
+            background: isLiked ? '#f44336' : '#2196f3',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          {isLiked ? 'Нравится' : 'Нравится'}
+        </button>
+      </div>
     </div>
   );
 };

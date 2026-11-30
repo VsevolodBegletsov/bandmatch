@@ -9,7 +9,7 @@ class ChatSession(models.Model):
     last_message_at = models.DateTimeField(null=True, blank=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         verbose_name = 'chat session'
         verbose_name_plural = 'chat sessions'
     
@@ -25,7 +25,7 @@ class Message(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         verbose_name = 'message'
         verbose_name_plural = 'messages'
         ordering = ['-created_at']
