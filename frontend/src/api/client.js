@@ -22,10 +22,23 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      localStorage.removeItem('refresh');
+      window.location.href = '/register';
     }
     return Promise.reject(error);
   }
 );
+
+export const authAPI = {
+  register: (data) => apiClient.post('/auth/register/', data),
+};
+
+export const profileAPI = {
+  list: () => apiClient.get('/profiles/'),
+  create: (data) => apiClient.post('/profiles/create/', data),
+  update: (id, data) => apiClient.put(`/profiles/${id}/update/`, data),
+  detail: (id) => apiClient.get(`/profiles/${id}/`),
+  like: (id) => apiClient.post(`/profiles/${id}/like/`),
+};
 
 export default apiClient;

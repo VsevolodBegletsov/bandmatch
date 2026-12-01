@@ -11,12 +11,12 @@ INSTALLED_APPS = [
     # Third-party apps
     'rest_framework',
     'channels',
+    'rest_framework_jwt',
     'bandmatch.apps.profiles_app',
     'bandmatch.apps.feed_app',
     'bandmatch.apps.chat_app',
     'bandmatch.apps.bandmatch_app',
     'corsheaders',
-    'rest_framework_jwt',
 ]
 
 MIDDLEWARE = [
@@ -91,3 +91,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SECRET_KEY = 'django-insecure-bandmatch-secret-key-change-in-production'
 DEBUG = True
 ALLOWED_HOSTS = ['*']
+
+# Custom user model
+AUTH_USER_MODEL = 'bandmatch_app.Artist'
+
+# JWT settings (SimpleJWT)
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'SIGNING_KEY': SECRET_KEY,
+    'ALGORITHM': 'HS256',
+}

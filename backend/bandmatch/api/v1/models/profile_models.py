@@ -6,7 +6,7 @@ class Instrument(models.Model):
     name = models.CharField(max_length=100, unique=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         verbose_name = 'instrument'
         verbose_name_plural = 'instruments'
     
@@ -18,7 +18,7 @@ class Genre(models.Model):
     name = models.CharField(max_length=100, unique=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
         verbose_name = 'genre'
         verbose_name_plural = 'genres'
     
@@ -46,7 +46,7 @@ class Profile(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        app_label = "bandmatch"
+        app_label = "bandmatch_app"
     
     def __str__(self):
         return f"{self.full_name} ({self.profile_type})"

@@ -1,10 +1,13 @@
 from django.urls import path
-from bandmatch.api.v1.views.profile_views import ProfileListAPI, ProfileDetailView, ProfileUpdateView, ProfileLikeView
+from bandmatch.api.v1.views.auth_views import RegisterView
+from bandmatch.api.v1.views.profile_views import ProfileListAPI, ProfileDetailView, ProfileUpdateView, ProfileCreateAPI, ProfileLikeView
 from bandmatch.api.v1.views.feed_views import FeedListView, FeedSearchView
 from bandmatch.api.v1.views.chat_views import ChatListAPI, ChatCreateView, ChatDetailView, MessageListView, MessageCreateView, ChatSearchView
 
 urlpatterns = [
+    path('auth/register/', RegisterView.as_view(), name='auth-register'),
     path('profiles/', ProfileListAPI.as_view(), name='profile-list'),
+    path('profiles/create/', ProfileCreateAPI.as_view(), name='profile-create'),
     path('profiles/<int:pk>/', ProfileDetailView.as_view(), name='profile-detail'),
     path('profiles/<int:pk>/update/', ProfileUpdateView.as_view(), name='profile-update'),
     path('profiles/<int:pk>/like/', ProfileLikeView.as_view(), name='profile-like'),
