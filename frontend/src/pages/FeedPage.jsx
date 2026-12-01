@@ -166,11 +166,6 @@ function FeedPage() {
               ))}
             </div>
 
-            <div className="hobby-block">
-              <h3>Хобби</h3>
-              <p>{musician.city}</p>
-            </div>
-
             <p className="favorite-bands">
               Любимые группы: {musician.favorite_bands || ''}
             </p>
