@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import './FeedPage.css'
+import Navbar from '../components/Navbar';
 
 const BASE_URL = 'http://localhost:8000/api/v1';
 
@@ -7,8 +8,7 @@ function FeedPage() {
   // Состояния
   const [filters, setFilters] = useState({
     genre: '',
-    instrument: '',
-    has_repbase: false
+    instrument: ''
   })
   const [filtersOpen, setFiltersOpen] = useState(false)
 
@@ -20,20 +20,37 @@ function FeedPage() {
   const [error, setError] = useState(null)
 
   // Функция загрузки музыкантов
+  const ensureProfileType = async () => {
+    if (localStorage.getItem('current_profile_type') || localStorage.getItem('profile_type')) return;
+    try {
+      const res = await (await import('../api/client')).profileAPI.list();
+      const list = res.data?.data?.profiles || [];
+      const pid = localStorage.getItem('profile_id');
+      const current = pid ? list.find(p => String(p.id) === String(pid)) : list[0];
+      if (current?.profile_type) {
+        localStorage.setItem('profile_type', current.profile_type);
+        localStorage.setItem('current_profile_type', current.profile_type);
+      }
+    } catch (e) {}
+  };
+
   const fetchMusicians = async () => {
+    await ensureProfileType();
     setLoading(true)
     try {
       const query = new URLSearchParams({
         genre: filters.genre,
         instrument: filters.instrument,
-        has_repbase: filters.has_repbase === true ? 'true' : (filters.has_repbase === false ? 'false' : '')
+        user_id: localStorage.getItem('user_id') || '',
+        current_profile_type: localStorage.getItem('profile_type') || localStorage.getItem('current_profile_type') || ''
       }).toString()
 
-      const response = await fetch(`${BASE_URL}/api/feed/search/?${query}`)
+      const response = await fetch(`${BASE_URL}/feed/search/?${query}`)
       const data = await response.json()
 
-      setMusician(data.next_musician || null)
-      setHasMore(data.has_more ?? false)
+      const payload = data.data || data;
+      setMusician(payload.next_musician || null)
+      setHasMore(payload.has_more ?? false)
     } catch (err) {
       console.error('Ошибка загрузки:', err)
       setError(err)
@@ -45,16 +62,16 @@ function FeedPage() {
   // Эффект для загрузки данных при инициализации и смене фильтров
   useEffect(() => {
     fetchMusicians()
-  }, [filters.genre, filters.instrument, filters.has_repbase])
+  }, [filters.genre, filters.instrument])
 
   // Обработка действий (Лайк / Пропуск)
   const handleAction = async (action) => {
     if (!musician || !musician.id) return
     try {
-      const response = await fetch(`${BASE_URL}/api/feed/profiles/${musician.id}/show/`, {
+      const response = await fetch(`${BASE_URL}/feed/${musician.id}/show/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, user_id: 'current_user_id' })
+        body: JSON.stringify({ action, user_id: localStorage.getItem('user_id') })
       })
       const data = await response.json()
 
@@ -73,7 +90,6 @@ function FeedPage() {
     setFilters({
       genre: '',
       instrument: '',
-      has_repbase: false
     })
     setFiltersOpen(false)
     setPlayingTrack(null)
@@ -82,9 +98,10 @@ function FeedPage() {
 
   const handleResetHistory = async () => {
     try {
-      await fetch(`${BASE_URL}/api/feed/reset/`, {
+      await fetch(`${BASE_URL}/feed/reset/`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: localStorage.getItem('user_id') })
       })
       setHasMore(true)
       setPlayingTrack(null)
@@ -100,6 +117,7 @@ function FeedPage() {
 
   return (
     <>
+      <Navbar />
       {/* Блок фильтров всегда вверху */}
       <div className="filter-container">
         <button className="filter-toggle" onClick={() => setFiltersOpen(!filtersOpen)}>Фильтры</button>
@@ -125,14 +143,6 @@ function FeedPage() {
               <option value="пианино">Пианино</option>
               <option value="синтезатор">Синтезатор</option>
             </select>
-            <div className="checkbox-wrapper">
-              <input 
-                type="checkbox" 
-                checked={filters.has_repbase} 
-                onChange={(e) => setFilters({...filters, has_repbase: e.target.checked})}
-              />
-              <span>Только с репбазой</span>
-            </div>
             <button className="btn-reset" onClick={handleResetFilters}>Сбросить</button>
           </div>
         )}
@@ -141,10 +151,10 @@ function FeedPage() {
       <div className="card-container">
         {musician ? (
           <div className="card">
-            <img src={musician.profile_photo || ''} className="avatar" alt={musician.name || 'Аватар'} />
+            <img src={musician.avatar || ''} className="avatar" alt={musician.full_name || 'Аватар'} style={{ display: 'block', margin: '0 auto 15px' }} />
             <div className="profile-header">
-              <h1>{musician.name}, {musician.age}</h1>
-              <p>{(musician.hobbies || []).join(', ')}</p>
+              <h1>{musician.full_name}</h1>
+              <p>{musician.city}</p>
             </div>
 
             <div className="tags-container">
@@ -158,12 +168,13 @@ function FeedPage() {
 
             <div className="hobby-block">
               <h3>Хобби</h3>
-              <p>{(musician.hobbies || []).join(', ')}</p>
+              <p>{musician.city}</p>
             </div>
 
             <p className="favorite-bands">
-              Любимые группы: {(musician.favorite_bands || []).join(', ')}
+              Любимые группы: {musician.favorite_bands || ''}
             </p>
+            <p style={{ marginTop: 8, color: '#ccc' }}>{musician.bio}</p>
 
             <div className="demo-grid">
               {(musician.demo_videos || []).map((video, i) => (

@@ -11,7 +11,7 @@ const ChatList = ({ chats, activeChatId, onSelectChat }) => {
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
     
-    if (diffMins < 1) return 'Just now';
+    if (diffMins < 1) return 'Только что';
     if (diffMins < 60) return `${diffMins}m ago`;
     if (diffHours < 24) return `${diffHours}h ago`;
     if (diffDays < 7) return `${diffDays}d ago`;
@@ -31,7 +31,7 @@ const ChatList = ({ chats, activeChatId, onSelectChat }) => {
     return (
       <div className="chat-list-empty">
         <div className="chat-list-empty-icon">💬</div>
-        <p className="chat-list-empty-text">No conversations yet</p>
+        <p className="chat-list-empty-text">Пока нет чатов</p>
         <p className="chat-list-empty-subtext">Start a conversation from the Feed</p>
       </div>
     );
@@ -55,7 +55,7 @@ const ChatList = ({ chats, activeChatId, onSelectChat }) => {
           <div className="chat-list-info">
             <div className="chat-list-header">
               <span className="chat-list-name">
-                {chat.target_user?.full_name || 'Unknown'}
+                {chat.target_user?.full_name || 'Неизвестно'}
               </span>
               <span className="chat-list-time">
                 {formatTime(chat.last_message_at)}

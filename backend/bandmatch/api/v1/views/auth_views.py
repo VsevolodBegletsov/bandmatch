@@ -82,10 +82,9 @@ class RegisterView(APIView):
         full_name = data.get('full_name')
         profile_type = data.get('profile_type', 'artist')
         bio = data.get('bio', '')
-        experience = data.get('experience', '')
-        skills = data.get('skills', '')
-        location_lat = data.get('location_lat')
-        location_lon = data.get('location_lon')
+        favorite_bands = data.get('favorite_bands', '')
+        city = data.get('city', '')
+        avatar = data.get('avatar', '')
         instruments = data.get('instruments', [])
         genres = data.get('genres', [])
 
@@ -120,10 +119,9 @@ class RegisterView(APIView):
             profile_type=profile_type,
             full_name=full_name,
             bio=bio,
-            experience=experience,
-            skills=skills,
-            location_lat=location_lat,
-            location_lon=location_lon,
+            favorite_bands=favorite_bands,
+            city=city,
+            avatar=avatar,
         )
 
         if instruments:
@@ -159,8 +157,8 @@ class RegisterView(APIView):
                     'bio': profile.bio,
                     'instruments': [i.name for i in profile.instruments.all()],
                     'genres': [g.name for g in profile.genres.all()],
-                    'location_lat': profile.location_lat,
-                    'location_lon': profile.location_lon,
+                    'city': profile.city,
+                    'avatar': profile.avatar,
                     'created_at': profile.created_at.isoformat(),
                 }
             }

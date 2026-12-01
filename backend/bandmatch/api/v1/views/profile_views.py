@@ -61,9 +61,26 @@ class ProfileUpdateView(generics.UpdateAPIView):
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        data = request.data.copy()
+        instruments = data.pop('instruments', None)
+        genres = data.pop('genres', None)
+        serializer = self.get_serializer(instance, data=data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
+        if instruments is not None:
+            from bandmatch.api.v1.models.profile_models import Instrument, Genre
+            objs=[]
+            for name in instruments:
+                obj,_=Instrument.objects.get_or_create(name=name)
+                objs.append(obj)
+            instance.instruments.set(objs)
+        if genres is not None:
+            from bandmatch.api.v1.models.profile_models import Instrument, Genre
+            objs=[]
+            for name in genres:
+                obj,_=Genre.objects.get_or_create(name=name)
+                objs.append(obj)
+            instance.genres.set(objs)
         return Response({
             'success': True,
             'data': serializer.data
@@ -75,9 +92,28 @@ class ProfileCreateAPI(generics.CreateAPIView):
     serializer_class = ProfileCreateUpdateSerializer
 
     def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
+        data = request.data.copy()
+        instruments = data.pop('instruments', [])
+        genres = data.pop('genres', [])
+        data['artist_or_group_id'] = request.user.pk
+        serializer = self.get_serializer(data=data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        instance = serializer.instance
+        if instruments:
+            from bandmatch.api.v1.models.profile_models import Instrument, Genre
+            objs=[]
+            for name in instruments:
+                obj,_=Instrument.objects.get_or_create(name=name)
+                objs.append(obj)
+            instance.instruments.set(objs)
+        if genres:
+            from bandmatch.api.v1.models.profile_models import Instrument, Genre
+            objs=[]
+            for name in genres:
+                obj,_=Genre.objects.get_or_create(name=name)
+                objs.append(obj)
+            instance.genres.set(objs)
         headers = self.get_success_headers(serializer.data)
         return Response({
             'success': True,

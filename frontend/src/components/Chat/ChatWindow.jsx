@@ -26,13 +26,13 @@ const ChatWindow = forwardRef(({ chat, messages, currentUserId, onLoadMore }, re
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     const now = new Date();
-    const isToday = date.toDateString() === now.toDateString();
+    const isСегодня = date.toDateString() === now.toDateString();
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    const isYesterday = date.toDateString() === yesterday.toDateString();
+    const isВчера = date.toDateString() === yesterday.toDateString();
     
-    if (isToday) return 'Today';
-    if (isYesterday) return 'Yesterday';
+    if (isСегодня) return 'Сегодня';
+    if (isВчера) return 'Вчера';
     return date.toLocaleDateString();
   };
 
@@ -60,7 +60,7 @@ const ChatWindow = forwardRef(({ chat, messages, currentUserId, onLoadMore }, re
           {chat.target_user?.full_name ? getInitials(chat.target_user.full_name) : '?'}
         </div>
         <div className="chat-window-info">
-          <h3>{chat.target_user?.full_name || 'Unknown'}</h3>
+          <h3>{chat.target_user?.full_name || 'Неизвестно'}</h3>
           {chat.target_user?.instruments?.length > 0 && (
             <span className="chat-window-instruments">
               {chat.target_user.instruments.join(', ')}
@@ -72,7 +72,7 @@ const ChatWindow = forwardRef(({ chat, messages, currentUserId, onLoadMore }, re
       <div className="chat-window-messages">
         {messages.length === 0 ? (
           <div className="chat-window-empty-messages">
-            <p>No messages yet</p>
+            <p>Пока нет сообщений</p>
             <p className="chat-window-empty-hint">Send the first message!</p>
           </div>
         ) : (

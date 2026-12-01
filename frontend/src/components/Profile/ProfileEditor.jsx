@@ -6,12 +6,11 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
     full_name: initialData?.full_name || '',
     profile_type: initialData?.profile_type || 'artist',
     bio: initialData?.bio || '',
-    instruments: initialData?.instruments ? initialData.instruments.join(', ') : '',
-    genres: initialData?.genres ? initialData.genres.join(', ') : '',
-    experience: initialData?.experience || '',
-    skills: initialData?.skills || '',
-    location_lat: initialData?.location_lat || '',
-    location_lon: initialData?.location_lon || '',
+    instruments: initialData?.instruments || [],
+    genres: initialData?.genres || [],
+    city: initialData?.city || '',
+    avatar: initialData?.avatar || '',
+    favorite_bands: initialData?.favorite_bands || '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -23,12 +22,11 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
         full_name: initialData.full_name || '',
         profile_type: initialData.profile_type || 'artist',
         bio: initialData.bio || '',
-        instruments: initialData.instruments ? initialData.instruments.join(', ') : '',
-        genres: initialData.genres ? initialData.genres.join(', ') : '',
-        experience: initialData.experience || '',
-        skills: initialData.skills || '',
-        location_lat: initialData.location_lat || '',
-        location_lon: initialData.location_lon || '',
+        instruments: initialData.instruments || [],
+        genres: initialData.genres || [],
+        city: initialData.city || '',
+        avatar: initialData.avatar || '',
+        favorite_bands: initialData.favorite_bands || '',
       }));
     }
   }, [initialData]);
@@ -43,25 +41,15 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
     setLoading(true);
     setError(null);
 
-    const instruments = formData.instruments
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const genres = formData.genres
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
     const payload = {
       full_name: formData.full_name,
       profile_type: formData.profile_type,
       bio: formData.bio,
-      experience: formData.experience,
-      skills: formData.skills,
-      instruments,
-      genres,
-      location_lat: formData.location_lat ? parseFloat(formData.location_lat) : null,
-      location_lon: formData.location_lon ? parseFloat(formData.location_lon) : null,
+      favorite_bands: formData.favorite_bands,
+      avatar: formData.avatar,
+      instruments: formData.instruments,
+      genres: formData.genres,
+      city: formData.city,
     };
 
     try {
@@ -88,7 +76,7 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
   };
 
   return (
-    <div style={{ background: '#fff', padding: '24px', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)', maxWidth: '600px', margin: '0 auto' }}>
+    <div style={{ background: '#141414', color: '#fff', padding: '24px', borderRadius: '16px', border: '1px solid #2a2a2a', maxWidth: '600px', margin: '0 auto' }}>
       <h2 style={{ marginTop: '0', marginBottom: '20px' }}>{initialData ? 'Редактирование профиля' : 'Создание профиля'}</h2>
 
       {error && (
@@ -106,7 +94,7 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
             value={formData.full_name}
             onChange={handleChange}
             required
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
+            style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff' }}
           />
         </div>
 
@@ -116,7 +104,7 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
             name="profile_type"
             value={formData.profile_type}
             onChange={handleChange}
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
+            style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff' }}
           >
             <option value="artist">Исполнитель (соло)</option>
             <option value="group">Музыкальная группа</option>
@@ -130,92 +118,94 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
             value={formData.bio}
             onChange={handleChange}
             rows={3}
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
+            style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff' }}
           />
         </div>
 
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Инструменты (через запятую)</label>
-          <input
-            type="text"
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Инструменты</label>
+          <select
             name="instruments"
+            multiple
             value={formData.instruments}
-            onChange={handleChange}
-            placeholder="Например: гитара, барабаны, клавиши"
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
+            onChange={(e) => setFormData(prev => ({...prev, instruments: Array.from(e.target.selectedOptions, o => o.value)}))}
+            style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff', minHeight: 100 }}
+          >
+            <option value="гитара">Гитара</option>
+            <option value="барабаны">Барабаны</option>
+            <option value="пианино">Пианино</option>
+            <option value="синтезатор">Синтезатор</option>
+            <option value="вокал">Вокал</option>
+          </select>
         </div>
 
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Жанры (через запятую)</label>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Жанры</label>
+          <select
+            name="genres"
+            multiple
+            value={formData.genres}
+            onChange={(e) => setFormData(prev => ({...prev, genres: Array.from(e.target.selectedOptions, o => o.value)}))}
+            style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff', minHeight: 100 }}
+          >
+            <option value="рок">Рок</option>
+            <option value="поп">Поп</option>
+            <option value="джаз">Джаз</option>
+            <option value="электронная">Электронная</option>
+          </select>
+
+
+        </div>
+
+        <div style={{ marginBottom: '16px' }}>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Город проживания</label>
           <input
             type="text"
-            name="genres"
-            value={formData.genres}
+            name="city"
+            value={formData.city}
             onChange={handleChange}
-            placeholder="Например: рок, джаз, поп"
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
+            style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff' }}
           />
         </div>
-
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Опыт</label>
-          <textarea
-            name="experience"
-            value={formData.experience}
-            onChange={handleChange}
-            rows={2}
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Навыки</label>
-          <textarea
-            name="skills"
-            value={formData.skills}
-            onChange={handleChange}
-            rows={2}
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Широта</label>
-          <input
-            type="number"
-            name="location_lat"
-            value={formData.location_lat}
-            onChange={handleChange}
-            step="any"
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Долгота</label>
-          <input
-            type="number"
-            name="location_lon"
-            value={formData.location_lon}
-            onChange={handleChange}
-            step="any"
-            style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-          />
-        </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold', color: '#ccc' }}>Любимые группы</label>
+                <input
+                  type="text"
+                  name="favorite_bands"
+                  value={formData.favorite_bands}
+                  onChange={handleChange}
+                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff' }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold', color: '#ccc' }}>Аватар профиля</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => setFormData(prev => ({...prev, avatar: reader.result}));
+                    reader.readAsDataURL(file);
+                  }}
+                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #2a2a2a', borderRadius: '8px', background: '#0a0a0a', color: '#fff' }}
+                />
+                {formData.avatar && <img src={formData.avatar} alt="avatar" style={{ width: 64, height: 64, borderRadius: '50%', marginTop: 8, objectFit: 'cover' }} />}
+              </div>
 
         <div style={{ display: 'flex', gap: '12px' }}>
           <button
             type="submit"
             disabled={loading}
-            style={{ flex: 1, padding: '10px 20px', background: '#2196f3', color: 'white', border: 'none', borderRadius: '4px', fontSize: '16px', cursor: loading ? 'not-allowed' : 'pointer' }}
+            style={{ flex: 1, padding: '10px 20px', background: '#c00', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '16px', cursor: loading ? 'not-allowed' : 'pointer' }}
           >
             {loading ? 'Сохранение...' : initialData ? 'Сохранить' : 'Создать профиль'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            style={{ padding: '10px 20px', background: '#f44336', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            style={{ padding: '10px 20px', background: '#2a2a2a', color: '#fff', border: '1px solid #444', borderRadius: '8px', cursor: 'pointer' }}
           >
             Отмена
           </button>

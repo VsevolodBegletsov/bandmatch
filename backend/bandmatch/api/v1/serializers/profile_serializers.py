@@ -24,27 +24,29 @@ class UserProfileSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         return {
             'id': instance.pk,
+            'user_id': instance.artist_or_group_id,
             'full_name': instance.full_name,
             'bio': instance.bio,
             'instruments': [i.name for i in instance.instruments.all()],
             'genres': [g.name for g in instance.genres.all()],
-            'location_lat': instance.location_lat,
-            'location_lon': instance.location_lon,
+            'city': instance.city,
+            'avatar': instance.avatar,
+            'favorite_bands': instance.favorite_bands,
             'created_at': instance.created_at.isoformat(),
             'profile_type': instance.profile_type
         }
 
 
 class ProfileCreateUpdateSerializer(serializers.ModelSerializer):
-    artist_or_group_id = serializers.CharField(required=True)
+    artist_or_group_id = serializers.CharField(required=False)
     profile_type = serializers.ChoiceField(choices=['artist', 'group'])
 
     class Meta:
         model = Profile
         fields = [
             'artist_or_group_id', 'profile_type', 'full_name', 'bio',
-            'instruments', 'genres', 'experience', 'skills',
-            'location_lat', 'location_lon'
+            'favorite_bands', 'avatar',
+            'city'
         ]
 
     def validate_artist_or_group_id(self, value):
@@ -66,9 +68,17 @@ class ProfileCreateUpdateSerializer(serializers.ModelSerializer):
         )
 
         if instruments:
-            profile.instruments.set(instruments)
+            objs=[]
+            for name in instruments:
+                obj,_=Instrument.objects.get_or_create(name=name)
+                objs.append(obj)
+            profile.instruments.set(objs)
         if genres:
-            profile.genres.set(genres)
+            objs=[]
+            for name in genres:
+                obj,_=Genre.objects.get_or_create(name=name)
+                objs.append(obj)
+            profile.genres.set(objs)
 
         return profile
 
@@ -85,9 +95,17 @@ class ProfileCreateUpdateSerializer(serializers.ModelSerializer):
         instance.save()
 
         if instruments is not None:
-            instance.instruments.set(instruments)
+            objs=[]
+            for name in instruments:
+                obj,_=Instrument.objects.get_or_create(name=name)
+                objs.append(obj)
+            instance.instruments.set(objs)
         if genres is not None:
-            instance.genres.set(genres)
+            objs=[]
+            for name in genres:
+                obj,_=Genre.objects.get_or_create(name=name)
+                objs.append(obj)
+            instance.genres.set(objs)
 
         return instance
 

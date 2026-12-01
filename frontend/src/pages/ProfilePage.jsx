@@ -1,95 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import { profileAPI } from '../api/client';
-import ProfileCard from '../components/Profile/ProfileCard';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import ProfileEditor from '../components/Profile/ProfileEditor';
 import Navbar from '../components/Navbar';
 
 const ProfilePage = () => {
-  const [profiles, setProfiles] = useState([]);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
-  const [editingProfile, setEditingProfile] = useState(null);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    profileAPI.list()
-      .then((response) => {
-        if (response.data.success) {
-          setProfiles(response.data.data.profiles || []);
+  const load = () => {
+    profileAPI.list().then((response) => {
+      if (response.data.success) {
+        const list = response.data.data.profiles || [];
+        const userId = localStorage.getItem('user_id');
+        const found = userId ? list.find((p) => String(p.user_id) === String(userId)) : list[0];
+        if (found) {
+          setProfile(found);
+          localStorage.setItem('profile_id', found.id);
+          if (searchParams.get('edit')) setEditing(true);
         }
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error('Error fetching profiles:', error);
-        setLoading(false);
-      });
-  }, []);
-
-  const handleCreate = () => {
-    setEditingProfile(null);
-    setEditing(true);
+      }
+      setLoading(false);
+    }).catch(() => setLoading(false));
   };
 
-  const handleEdit = (profile) => {
-    setEditingProfile(profile);
-    setEditing(true);
-  };
+  useEffect(() => { load(); }, []);
 
-  const handleSave = (profileData) => {
+  const handleSave = () => {
     setEditing(false);
-    setEditingProfile(null);
-    profileAPI.list()
-      .then((response) => {
-        if (response.data.success) {
-          setProfiles(response.data.data.profiles || []);
-        }
-      });
-  };
-
-  const handleCancel = () => {
-    setEditing(false);
-    setEditingProfile(null);
+    load();
   };
 
   if (loading) return <div style={{ textAlign: 'center', padding: '20px' }}>Загрузка...</div>;
+  if (!profile) return <div style={{ textAlign: 'center', padding: '20px' }}>Профиль не найден</div>;
 
   return (
     <>
       <Navbar />
-      <div className="container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <h1>Профили музыкантов</h1>
-          {!editing && (
-            <button
-              onClick={handleCreate}
-              style={{ background: '#2196f3', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '4px', cursor: 'pointer' }}
-            >
-              Создать профиль
-            </button>
-          )}
-        </div>
-
-        {editing && (
-          <ProfileEditor
-            initialData={editingProfile}
-            onSave={handleSave}
-            onCancel={handleCancel}
-          />
-        )}
-
-        {!editing && profiles.length > 0 && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-            {profiles.map((profile) => (
-              <ProfileCard
-                key={profile.id}
-                profile={profile}
-                onEdit={handleEdit}
-              />
-            ))}
+      <div style={{ maxWidth: '700px', margin: '20px auto', padding: '0 16px' }}>
+        {editing ? (
+          <ProfileEditor initialData={profile} onSave={handleSave} onCancel={() => setEditing(false)} />
+        ) : (
+          <div style={{ background: '#141414', color: '#fff', border: '1px solid #2a2a2a', borderRadius: 16, padding: 24 }}>
+            {profile.avatar && <img src={profile.avatar} alt="avatar" style={{ width: 120, height: 120, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 16px' }} />}
+            <h1 style={{ textAlign: 'center' }}>{profile.full_name}</h1>
+            <p style={{ textAlign: 'center', color: '#aaa' }}>{profile.profile_type === 'group' ? 'Группа' : 'Исполнитель'} • {profile.city}</p>
+            <p style={{ marginTop: 16 }}>{profile.bio}</p>
+            <p><strong>Инструменты:</strong> {(profile.instruments || []).join(', ')}</p>
+            <p><strong>Жанры:</strong> {(profile.genres || []).join(', ')}</p>
+            <p><strong>Любимые группы:</strong> {profile.favorite_bands}</p>
+            <button onClick={() => setEditing(true)} style={{ marginTop: 16, background: '#c00', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 20px', cursor: 'pointer' }}>Редактировать</button>
           </div>
-        )}
-
-        {!editing && profiles.length === 0 && (
-          <p style={{ textAlign: 'center', color: '#666' }}>Профилей пока нет. Создайте первый профиль!</p>
         )}
       </div>
     </>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 
 const authClient = axios.create({
@@ -24,6 +24,7 @@ const LoginPage = () => {
       if (response.data.token) {
         localStorage.setItem('token', response.data.token);
         localStorage.setItem('user_id', response.data.user_id);
+        localStorage.setItem('username', username);
         navigate('/chat');
       }
     } catch (err) {
@@ -34,53 +35,43 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-container">
-        <div className="login-header">
-          <h1>BandMatch</h1>
-          <p>Sign in to your account</p>
+    <div style={{ minHeight: '100vh', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+      <div style={{ width: '100%', maxWidth: 420, background: '#141414', border: '1px solid #2a2a2a', borderRadius: 16, padding: 32 }}>
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <h1 style={{ margin: 0, color: '#e11d48' }}>BandMatch</h1>
+          <p style={{ color: '#aaa' }}>Вход в аккаунт</p>
         </div>
-        
-        <form className="login-form" onSubmit={handleSubmit}>
-          {error && <div className="login-error">{error}</div>}
-          
-          <div className="login-field">
-            <label htmlFor="username">Username</label>
+        <form onSubmit={handleSubmit}>
+          {error && <div style={{ color: '#ff6b6b', marginBottom: 12 }}>{error}</div>}
+          <div style={{ marginBottom: 12 }}>
+            <label style={{ display: 'block', marginBottom: 6, color: '#ccc' }}>Имя пользователя</label>
             <input
-              id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              autoComplete="username"
               disabled={loading}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #2a2a2a', background: '#0a0a0a', color: '#fff' }}
             />
           </div>
-          
-          <div className="login-field">
-            <label htmlFor="password">Password</label>
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ display: 'block', marginBottom: 6, color: '#ccc' }}>Пароль</label>
             <input
-              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              autoComplete="current-password"
               disabled={loading}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #2a2a2a', background: '#0a0a0a', color: '#fff' }}
             />
           </div>
-          
-          <button type="submit" className="login-button" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
+          <button type="submit" disabled={loading} style={{ width: '100%', padding: '12px', borderRadius: 8, border: 'none', background: '#c00', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}>
+            {loading ? 'Вход...' : 'Войти'}
           </button>
         </form>
-        
-        <div className="login-demo">
-          <p>Demo accounts:</p>
-          <ul>
-            <li>testuser / testpass123</li>
-            <li>testuser2 / testpass123</li>
-          </ul>
+        <div style={{ marginTop: 16, textAlign: 'center' }}>
+          <span style={{ color: '#aaa' }}>Нет аккаунта? </span>
+          <Link to="/register" style={{ color: '#e11d48', fontWeight: 'bold' }}>Зарегистрироваться</Link>
         </div>
       </div>
     </div>

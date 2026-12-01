@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 
-const SendMessage = ({ onSend, disabled, placeholder = 'Type a message...' }) => {
+const SendMessage = ({ onSend, disabled, placeholder = 'Введите сообщение...' }) => {
   const [text, setText] = useState('');
   const textareaRef = useRef(null);
 

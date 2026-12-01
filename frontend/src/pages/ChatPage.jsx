@@ -35,7 +35,7 @@ const ChatPage = () => {
       }
     } catch (err) {
       console.error('Failed to fetch chats:', err);
-      setError('Failed to load conversations');
+      setError('Не удалось загрузить чаты');
     }
   }, []);
 
@@ -139,8 +139,8 @@ const ChatPage = () => {
           }
         })
         .catch(err => {
-          console.error('Failed to send message:', err);
-          setError('Failed to send message');
+          console.error('Не удалось отправить сообщение:', err);
+          setError('Не удалось отправить сообщение');
         })
         .finally(() => setSending(false));
     }
@@ -164,7 +164,7 @@ const ChatPage = () => {
       }
     } catch (err) {
       console.error('Failed to create chat:', err);
-      setError('Failed to create conversation');
+      setError('Не удалось создать чат');
     }
   }, [handleSelectChat]);
 
@@ -195,10 +195,10 @@ const ChatPage = () => {
       <Navbar />
       <div className="chat-page">
         <div className="chat-page-header">
-          <h1>Messages</h1>
+          <h1>Сообщения</h1>
           <div className="connection-status">
             <span className={wsConnected ? 'connected' : 'disconnected'}></span>
-            {wsConnected ? 'Online' : 'Connecting...'}
+            {wsConnected ? 'Онлайн' : 'Подключение...'}
           </div>
         </div>
         
@@ -229,8 +229,8 @@ const ChatPage = () => {
             ) : (
               <div className="chat-empty-state">
                 <div className="chat-empty-icon">💬</div>
-                <h2>No conversation selected</h2>
-                <p>Select a chat from the list or start a new conversation from the Feed</p>
+                <h2>Чат не выбран</h2>
+                <p>Выберите чат из списка или начните новый из ленты</p>
               </div>
             )}
           </main>
