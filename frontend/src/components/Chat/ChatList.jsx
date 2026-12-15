@@ -30,7 +30,6 @@ const ChatList = ({ chats, activeChatId, onSelectChat }) => {
   if (!chats || chats.length === 0) {
     return (
       <div className="chat-list-empty">
-        <div className="chat-list-empty-icon">💬</div>
         <p className="chat-list-empty-text">Пока нет чатов</p>
         <p className="chat-list-empty-subtext">Start a conversation from the Feed</p>
       </div>

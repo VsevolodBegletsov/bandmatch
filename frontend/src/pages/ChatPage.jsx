@@ -5,7 +5,6 @@ import ChatList from '../components/Chat/ChatList';
 import ChatWindow from '../components/Chat/ChatWindow';
 import SendMessage from '../components/Chat/SendMessage';
 import apiClient from '../api/client';
-import '../components/Chat/Chat.css';
 
 const ChatPage = () => {
   const { chatId } = useParams();
@@ -228,7 +227,6 @@ const ChatPage = () => {
               </>
             ) : (
               <div className="chat-empty-state">
-                <div className="chat-empty-icon">💬</div>
                 <h2>Чат не выбран</h2>
                 <p>Выберите чат из списка или начните новый из ленты</p>
               </div>
@@ -239,7 +237,7 @@ const ChatPage = () => {
         {error && (
           <div className="chat-error-toast">
             {error}
-            <button onClick={() => setError(null)}>✕</button>
+            <button onClick={() => setError(null)}>Закрыть</button>
           </div>
         )}
       </div>

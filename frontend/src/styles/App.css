@@ -6,62 +6,18 @@ html, body, #root {
   height: 100%;
   margin: 0;
 }
+
 body {
   margin: 0;
+  background-color: #0a0a0a;
+  color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #141414;
   overflow: auto;
 }
 
 #root {
   min-height: 100vh;
   height: 100%;
-}
-
-.navbar {
-  background-color: #333;
-  padding: 16px;
-}
-
-.navbar button {
-  border: none;
-  cursor: pointer;
-  padding: 8px 16px;
-}
-
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 16px;
-  margin: 16px;
-}
-
-.btn {
-  width: 100%;
-  padding: 8px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.btn-primary {
-  background-color: #c0392b;
-  color: white;
-}
-
-.btn-secondary {
-  background-color: #f44336;
-  color: white;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  margin-top: 8px;
-  font-size: 14px;
 }
 
 .container {

@@ -5,38 +5,55 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isAuth = !!localStorage.getItem('token');
+  const username = localStorage.getItem('username') || 'Пользователь';
+  const initial = (username[0] || 'U').toUpperCase();
+
   const logout = () => {
     localStorage.clear();
     navigate('/login');
   };
-  
+
   const views = [
     { id: 'profile', label: 'Профиль', path: '/profile' },
     { id: 'feed', label: 'Лента', path: '/feed' },
+    { id: 'likes', label: 'Лайки', path: '/likes' },
     { id: 'chat', label: 'Чат', path: '/chat' },
   ];
 
   return (
     <nav className="navbar">
-      <div className="navbar-links">
-        {views.map((view) => (
-          <Link
-            key={view.id}
-            to={view.path}
-            className={`navbar-link ${location.pathname.startsWith(view.path) ? 'active' : ''}`} style={{ fontSize: 16, padding: '10px 18px' }}
-          >
-            {view.label}
-          </Link>
-        ))}
-{!isAuth ? (
-        <Link to="/register" className="navbar-link" style={{ marginLeft: 'auto', color: '#fff', background: '#c00', fontWeight: 'bold', fontSize: 16, padding: '10px 18px' }}>Регистрация</Link>
-      ) : (
-        <Link to={`/profile?edit=${localStorage.getItem('profile_id')}`} style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, color: '#fff', textDecoration: 'none' }}>
-          <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#c00', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{(localStorage.getItem('username') || 'U')[0].toUpperCase()}</div>
-          <span>{localStorage.getItem('username') || 'Пользователь'}</span>
+      <div className="navbar-inner">
+        <Link to="/feed" className="navbar-brand">
+          BandMatch
         </Link>
-      )}
-      {isAuth && <button onClick={logout} style={{ background: '#2a2a2a', color: '#fff', border: '1px solid #444', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', marginLeft: 8 }}>Выйти</button>}
+        <div className="navbar-links">
+          {views.map((view) => (
+            <Link
+              key={view.id}
+              to={view.path}
+              className={`navbar-link ${location.pathname.startsWith(view.path) ? 'active' : ''}`}
+            >
+              {view.label}
+            </Link>
+          ))}
+        </div>
+        <div className="navbar-spacer">
+          {!isAuth ? (
+            <Link to="/register" className="btn btn-primary btn-sm">
+              Регистрация
+            </Link>
+          ) : (
+            <>
+              <Link to="/profile" className="navbar-user">
+                <span className="avatar avatar-sm">{initial}</span>
+                <span>{username}</span>
+              </Link>
+              <button onClick={logout} className="btn btn-ghost btn-sm">
+                Выйти
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </nav>
   );

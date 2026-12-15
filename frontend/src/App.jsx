@@ -1,7 +1,9 @@
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import ProfilePage from './pages/ProfilePage';
+import ProfileDetailPage from './pages/ProfileDetailPage';
 import FeedPage from './pages/FeedPage';
 import ChatPage from './pages/ChatPage';
+import LikesPage from './pages/LikesPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 
@@ -26,6 +28,14 @@ function App() {
             }
           />
           <Route
+            path="/profile/:id"
+            element={
+              <ProtectedRoute>
+                <ProfileDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profile"
             element={
               <ProtectedRoute>
@@ -38,6 +48,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <FeedPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/likes"
+            element={
+              <ProtectedRoute>
+                <LikesPage />
               </ProtectedRoute>
             }
           />

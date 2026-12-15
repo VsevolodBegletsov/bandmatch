@@ -42,7 +42,7 @@ const ProfileCard = ({ profile, onEdit, onLike }) => {
             style={{
               flex: 1,
               padding: '8px',
-              background: '#ff9800',
+              background: '#e11d48',
               color: 'white',
               border: 'none',
               borderRadius: '4px',
@@ -57,7 +57,7 @@ const ProfileCard = ({ profile, onEdit, onLike }) => {
           style={{
             flex: 1,
             padding: '8px',
-            background: isLiked ? '#f44336' : '#2196f3',
+            background: isLiked ? '#b81538' : '#e11d48',
             color: 'white',
             border: 'none',
             borderRadius: '4px',
