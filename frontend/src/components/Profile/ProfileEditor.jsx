@@ -80,7 +80,7 @@ const ProfileEditor = ({ onSave, onCancel, initialData }) => {
       <h2 style={{ marginTop: '0', marginBottom: '20px' }}>{initialData ? 'Редактирование профиля' : 'Создание профиля'}</h2>
 
       {error && (
-        <div style={{ background: '#f8d7da', border: '1px solid #f5c6cb', borderRadius: '4px', padding: '12px', marginBottom: '16px', color: '#721c24', fontSize: '14px' }}>
+        <div className="alert alert-error">
           {error}
         </div>
       )}

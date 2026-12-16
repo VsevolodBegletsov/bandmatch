@@ -133,12 +133,41 @@ class ProfileLikeView(APIView):
                 'error': 'Profile not found'
             }, status=status.HTTP_404_NOT_FOUND)
 
-        user_id = request.user.pk if hasattr(request.user, 'pk') and request.user.is_authenticated else None
+        user_id = request.user.pk if request.user.is_authenticated else request.data.get('user_id')
+        if not user_id:
+            return Response({
+                'success': False,
+                'error': 'Authentication or user_id is required'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Self-like is not allowed: a user cannot like their own profile.
+        try:
+            is_self_like = int(user_id) == profile.artist_or_group_id
+        except (TypeError, ValueError):
+            is_self_like = False
+        if is_self_like:
+            return Response({
+                'success': False,
+                'error': 'You cannot like your own profile'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        from bandmatch.api.v1.models.feed_models import Like
+
+        like, created = Like.objects.get_or_create(user_id=user_id, profile=profile)
+        target_user = profile.artist_or_group
+        my_profile = Profile.objects.filter(artist_or_group_id=user_id).first()
+        matched = bool(
+            my_profile
+            and Like.objects.filter(user=target_user, profile=my_profile).exists()
+        )
 
         return Response({
             'success': True,
             'data': {
                 'profile_id': str(profile.pk),
-                'liked_at': str(profile.created_at)
+                'liked_at': like.created_at.isoformat(),
+                'is_new_like': created,
+                'match_status': 'matched' if matched else 'not_matched',
+                'matched': matched,
             }
-        }, status=status.HTTP_201_CREATED)
+        }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

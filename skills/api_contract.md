@@ -172,7 +172,111 @@
   "success": true,
   "data": {
     "profile_id": "string",
-    "liked_at": "2024-01-15T10:30:00Z"
+    "liked_at": "2024-01-15T10:30:00Z",
+    "is_new_like": true,
+    "match_status": "not_matched",
+    "matched": false
+  }
+}
+```
+
+Повторный лайк тем же пользователем возвращает `200 OK` с `is_new_like: false` (идемпотентно).
+`match_status` / `matched` равны `matched`/`true`, если владелец профиля тоже лайкнул профиль лайкнувшего.
+
+**Самолайк запрещён:** попытка поставить лайк собственному профилю возвращает `400 Bad Request` с
+`"error": "You cannot like your own profile"` и не создаёт запись. То же ограничение действует для
+`POST /api/v1/feed/{profile_id}/show/` с `action: "like"`.
+
+### 4.4. Лайки пользователя (все лайки, помимо взаимных)
+
+**Endpoint:** `GET /api/v1/feed/likes/`
+
+Возвращает профили, которые текущий пользователь лайкнул (включая невзаимные). Отличается от ленты, где отображаются только взаимные совпадения.
+
+**Response (200 OK):**
+```json
+{
+  "success": true,
+  "data": {
+    "profiles": [
+      {
+        "id": "string",
+        "user_id": "string",
+        "full_name": "string",
+        "bio": "string",
+        "city": "string",
+        "profile_type": "artist",
+        "instruments": ["guitar"],
+        "genres": ["rock"],
+        "avatar": "string",
+        "is_liked": true,
+        "liked_at": "2024-01-15T10:30:00Z"
+      }
+    ],
+    "total": 1
+  }
+}
+```
+
+### 4.5. Взаимные лайки (matches)
+
+**Endpoint:** `GET /api/v1/feed/mutual/`
+
+Возвращает профили, которые текущий пользователь лайкнул, а владелец профиля лайкнул пользователя в ответ (взаимные лайки).
+
+**Response (200 OK):**
+```json
+{
+  "success": true,
+  "data": {
+    "profiles": [ "...тот же формат, что в 4.4..." ],
+    "total": 1
+  }
+}
+```
+
+### 4.6. Лайки пользователя (входящие)
+
+**Endpoint:** `GET /api/v1/feed/likes/incoming/`
+
+Возвращает профили пользователей, которые поставили лайк текущему пользователю (не обязательно взаимные).
+Используется страницы «Лайки» для отображения «Лайки вам» и для перехода в профиль.
+
+**Response (200 OK):**
+```json
+{
+  "success": true,
+  "data": {
+    "profiles": [ "...тот же формат, что в 4.4..." ],
+    "total": 1
+  }
+}
+```
+
+### 4.7. Совместимость: действие с профилем
+
+**Endpoint:** `POST /api/v1/feed/{profile_id}/show/`
+
+Теперь обрабатывает `action: "like"` (или `"skip"`). Раньше эндпоинт игнорировал тело запроса.
+
+**Request body:**
+```json
+{
+  "action": "like",
+  "user_id": "string"
+}
+```
+
+**Response (201 Created):**
+```json
+{
+  "success": true,
+  "data": {
+    "profile_id": "string",
+    "liked_at": "2024-01-15T10:30:00Z",
+    "is_new_like": true,
+    "match_status": "matched",
+    "matched": true
   }
 }
 ```

@@ -105,7 +105,7 @@ const ChatWindow = forwardRef(({ chat, messages, currentUserId, onLoadMore }, re
                     </div>
                     {index === dayMessages.length - 1 && message.sender_id !== currentUserId && (
                       <div className="chat-message-status">
-                        {message.is_read ? '✓✓' : '✓'}
+                        {message.is_read ? 'Прочитано' : 'Доставлено'}
                       </div>
                     )}
                   </div>

@@ -1,7 +1,10 @@
 from django.urls import path
 from bandmatch.api.v1.views.auth_views import RegisterView
 from bandmatch.api.v1.views.profile_views import ProfileListAPI, ProfileDetailView, ProfileUpdateView, ProfileCreateAPI, ProfileLikeView
-from bandmatch.api.v1.views.feed_views import FeedListView, FeedSearchView, FeedActionView, FeedResetView
+from bandmatch.api.v1.views.feed_views import (
+    FeedListView, FeedSearchView, FeedActionView, FeedResetView,
+    FeedLikedProfilesView, FeedMutualProfilesView, FeedIncomingLikesView,
+)
 from bandmatch.api.v1.views.chat_views import ChatListAPI, ChatCreateView, ChatDetailView, MessageListView, MessageCreateView, ChatSearchView
 
 urlpatterns = [
@@ -15,6 +18,9 @@ urlpatterns = [
     path('feed/search/', FeedSearchView.as_view(), name='feed-search'),
     path('feed/<int:pk>/show/', FeedActionView.as_view(), name='feed-show'),
     path('feed/reset/', FeedResetView.as_view(), name='feed-reset'),
+    path('feed/likes/', FeedLikedProfilesView.as_view(), name='feed-liked-profiles'),
+    path('feed/mutual/', FeedMutualProfilesView.as_view(), name='feed-mutual-profiles'),
+    path('feed/likes/incoming/', FeedIncomingLikesView.as_view(), name='feed-incoming-likes'),
     path('chats/', ChatListAPI.as_view(), name='chat-list'),
     path('chats/create/', ChatCreateView.as_view(), name='chat-create'),
     path('chats/<int:pk>/', ChatDetailView.as_view(), name='chat-detail'),
